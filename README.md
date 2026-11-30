@@ -1,6 +1,6 @@
 # Face Detection using Haar Cascades with OpenCV and Matplotlib
-Name : Mithik jain G
-Reg no : 212224240087
+## Name : Mithik jain G
+## Reg no : 212224240087
 
 ## Aim
 
