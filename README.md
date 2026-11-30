@@ -1,4 +1,6 @@
 # Face Detection using Haar Cascades with OpenCV and Matplotlib
+Name : Mithik jain G
+Reg no : 212224240087
 
 ## Aim
 
@@ -57,7 +59,7 @@ iv) Perform face detection with label in real-time video from webcam.
   ### Load and Display Images
 
 ```
-  
+
 import cv2
 
 import matplotlib.pyplot as plt
@@ -88,10 +90,10 @@ plt.axis('off')
 
 plt.show()
 
-
 ```
 
-<img width="1207" height="522" alt="image" src="https://github.com/user-attachments/assets/24662eaa-5068-40f2-833e-1da2ae004c93" />
+<img width="767" height="387" alt="image" src="https://github.com/user-attachments/assets/9ead1205-7ea1-4402-9b75-c6c6aab8da91" />
+
 
 ### Perform Face Detection in Images
 
@@ -105,8 +107,6 @@ img = cv2.imread('face4.jpg')
 
 gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
-face_cascade = cv2.CascadeClassifier( cv2.data.haarcascades + 'haarcascade_frontalface_default.xml' )
-
 faces = face_cascade.detectMultiScale( gray, scaleFactor=1.1, minNeighbors=5 )
 
 for (x, y, w, h) in faces: cv2.rectangle(img, (x,y), (x+w,y+h), (0,255,0), 2)
@@ -122,8 +122,8 @@ plt.axis('off')
 plt.show()
 
 ```
+<img width="515" height="321" alt="image" src="https://github.com/user-attachments/assets/578793f9-cdb2-42a2-bf40-1f4e88a958fb" />
 
-<img width="761" height="397" alt="Screenshot 2026-11-27 163710" src="https://github.com/user-attachments/assets/961fa98f-3fe4-4858-8c2a-a8c7b4009df9" />
 
 ### Perform Eye Detection in Images
 
@@ -136,24 +136,45 @@ img = cv2.imread('face4.jpg')
 
 gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
-face_cascade = cv2.CascadeClassifier( cv2.data.haarcascades + 'haarcascade_frontalface_default.xml' )
 
-faces = face_cascade.detectMultiScale( gray, scaleFactor=1.1, minNeighbors=5 )
 
-for (x, y, w, h) in faces: cv2.rectangle(img, (x,y), (x+w,y+h), (0,255,0), 2)
+eye_cascade = cv2.CascadeClassifier( cv2.data.haarcascades + 'haarcascade_eye.xml' )
 
+faces = face_cascade.detectMultiScale( gray, scaleFactor=1.1, minNeighbors=6, minSize=(80, 80) )
+
+for (x, y, w, h) in faces:
+
+   face_gray = gray[y:y+h, x:x+w]
+   face_color = img[y:y+h, x:x+w]
+
+   upper_face = face_gray[0:int(h*0.6), :]
+
+   eyes = eye_cascade.detectMultiScale(
+    upper_face,
+    scaleFactor=1.1,
+    minNeighbors=8,
+    minSize=(20, 15)
+)
+
+for (ex, ey, ew, eh) in eyes:
+    cv2.rectangle(
+        img,
+        (x+ex, y+ey),
+        (x+ex+ew, y+ey+eh),
+        (0, 255, 0),
+        2
+    )
 img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
 
+plt.figure(figsize=(8, 8)) 
 plt.imshow(img)
-
-plt.title("Face Detection")
-
+plt.title("Eye Detection") 
 plt.axis('off')
-
 plt.show()
 
 ```
-<img width="1068" height="717" alt="Screenshot 2026-11-27 164220" src="https://github.com/user-attachments/assets/fc4f8732-7aa6-4b1f-b19a-a288838787c3" />
+<img width="640" height="391" alt="image" src="https://github.com/user-attachments/assets/63929713-3f6a-49bb-9c2e-e568c0f2d075" />
+
 
 ### Perform Face Detection on Real-Time Webcam Video
 
@@ -161,25 +182,43 @@ plt.show()
 
 import cv2
 import matplotlib.pyplot as plt
+import time
+import os
+import urllib.request
+
+# Download Haar Cascade XML
+url = "https://raw.githubusercontent.com/opencv/opencv/4.x/data/haarcascades/haarcascade_frontalface_default.xml"
+
+xml_path = os.path.abspath("haarcascade_frontalface_default.xml")
+
+if not os.path.exists(xml_path):
+    urllib.request.urlretrieve(url, xml_path)
 
 # Load face detector
-face_cascade = cv2.CascadeClassifier(
-    cv2.data.haarcascades + 'haarcascade_frontalface_default.xml'
-)
+face_cascade = cv2.CascadeClassifier(xml_path)
+
+if face_cascade.empty():
+    raise Exception("Face detector not loaded!")
 
 # Open webcam
 cap = cv2.VideoCapture(0)
 
+if not cap.isOpened():
+    raise Exception("Camera not detected")
+
 plt.ion()
-fig, ax = plt.subplots()
-import time
+fig, ax = plt.subplots(figsize=(10, 6))
+
 start_time = time.time()
 
 try:
     while True:
-        if time.time() - start_time >= 5:
-           print("30 seconds completed")
-           break
+
+        # Run for 30 seconds
+        if time.time() - start_time >= 30:
+            print("30 seconds completed")
+            break
+
         ret, frame = cap.read()
 
         if not ret:
@@ -190,21 +229,44 @@ try:
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
         # Detect faces
-        faces = face_cascade.detectMultiScale(gray, 1.1, 5)
+        faces = face_cascade.detectMultiScale(
+            gray,
+            scaleFactor=1.1,
+            minNeighbors=5,
+            minSize=(30, 30)
+        )
 
-        # Draw rectangles
+        # Draw green rectangles and labels
         for (x, y, w, h) in faces:
-            cv2.rectangle(frame, (x, y), (x+w, y+h), (0, 255, 0), 2)
-            cv2.putText(frame, "Face Detected", (x, y-10),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2)
 
-        # Display webcam output
+            cv2.rectangle(
+                frame,
+                (x, y),
+                (x + w, y + h),
+                (0, 255, 0),
+                2
+            )
+
+            cv2.putText(
+                frame,
+                "Face Detected",
+                (x, y - 10),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.7,
+                (0, 255, 0),
+                2
+            )
+
+        # Convert BGR to RGB
         frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+
+        # Display output
         ax.clear()
         ax.imshow(frame)
         ax.set_title("Real-Time Face Detection")
-        ax.axis('off')
+        ax.axis("off")
 
+        fig.canvas.draw_idle()
         plt.pause(0.01)
 
 except KeyboardInterrupt:
@@ -212,11 +274,12 @@ except KeyboardInterrupt:
 
 finally:
     cap.release()
-    plt.close()
-
+    plt.close(fig)
+    plt.ioff()
 
 ```
-<img width="1200" height="896" alt="realtime face detection" src="https://github.com/user-attachments/assets/fc128fab-4c99-498f-83f4-9fd1d1e296c5" />
+<img width="636" height="504" alt="image" src="https://github.com/user-attachments/assets/b879132f-d445-4dc7-8514-680eff76ce8d" />
+
 
 ### RESULT :
 Thus, Face Detection using Haar Cascades with OpenCV and Matplotlib is verified.
